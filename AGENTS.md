@@ -1,6 +1,6 @@
 # SprocketsCache
 
-Kotlin Multiplatform + Compose Multiplatform template (Gradle Kotlin DSL, version catalog in `gradle/libs.versions.toml`). Package: `com.tsarsprocket.testapp`. No tests, CI, linters, or formatters are configured yet.
+Kotlin Multiplatform ready read-through cache library + test app (Gradle Kotlin DSL, version catalog in `gradle/libs.versions.toml`). Package: `com.tsarsprocket.testapp`. No tests, CI, linters, or formatters are configured yet.
 
 ## Modules
 - `:sharedLogic` – KMP library (targets: `jvm`, `android`, `iosArm64`, `iosSimulatorArm64`; static framework `SharedLogic`). Non-UI code; `expect/actual` `Platform` in `commonMain` / `androidMain` / `iosMain` / `jvmMain`.
