@@ -1,0 +1,24 @@
+# SprocketsCache
+
+Kotlin Multiplatform + Compose Multiplatform template (Gradle Kotlin DSL, version catalog in `gradle/libs.versions.toml`). Package: `com.tsarsprocket.testapp`. No tests, CI, linters, or formatters are configured yet.
+
+## Modules
+- `:sharedLogic` – KMP library (targets: `jvm`, `android`, `iosArm64`, `iosSimulatorArm64`; static framework `SharedLogic`). Non-UI code; `expect/actual` `Platform` in `commonMain` / `androidMain` / `iosMain` / `jvmMain`.
+- `:sharedUI` – Compose Multiplatform library (targets: `jvm`, `android` only; **no iOS target**, despite what the README says). `api`-exports `:sharedLogic`. Entry composable is `App()` in `commonMain`.
+- `:androidApp` – Android application (`MainActivity`), depends on `:sharedUI`.
+- `:desktopApp` – JVM Compose desktop app (`main.kt`, mainClass `com.tsarsprocket.testapp.MainKt`), depends on `:sharedUI`.
+- `iosApp/` – Xcode project, not a Gradle module. It is native SwiftUI and imports only `SharedLogic` (not Compose UI). Its Xcode build phase runs `./gradlew :sharedLogic:embedAndSignAppleFrameworkForXcode`. Needs `TEAM_ID` in `iosApp/Configuration/Config.xcconfig`.
+
+## Commands
+- Android: `./gradlew :androidApp:assembleDebug`
+- Desktop: `./gradlew :desktopApp:run` (hot reload: `./gradlew :desktopApp:hotRun --auto`)
+- Shared module JVM tests: `./gradlew :sharedLogic:jvmTest :sharedUI:jvmTest`
+- Android host tests use `withHostTest` (`:<module>:testAndroidHostTest`); `:sharedUI` also has an Android device test (instrumented) with `AndroidJUnitRunner`. Verify task names with `./gradlew :<module>:tasks` before relying on them.
+- iOS can only be built from Xcode on macOS; don't try to build it from Linux/WSL.
+
+## Gotchas
+- The Android modules use AGP 9 with the `com.android.kotlin.multiplatform.library` plugin: configure Android inside `kotlin { android { ... } }`, not a top-level `android {}` block (only `:androidApp` uses the classic `android {}` block).
+- Root `build.gradle.kts` only declares plugins with `apply false`; add new plugins to the catalog and there.
+- Java/JVM target is 11 everywhere. Gradle config cache and build cache are enabled (`gradle.properties`), so non-cacheable build logic may need adjusting.
+- `local.properties`, `.idea`, `.gradle`, `.kotlin`, `build/` are gitignored; `local.properties` holds the machine-specific Android SDK path.
+- Repo lives on a Windows drive (`/mnt/d`) under WSL; Gradle runs may be slow.
