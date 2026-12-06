@@ -28,7 +28,11 @@ Kotlin Multiplatform ready read-through cache library + test app (Gradle Kotlin 
 Roles live in `.opencode/agents/` (architect, developer, reviewer, qa); slash commands in `.opencode/commands/`. Switch roles with Tab or let the command pick the agent.
 Flow: `/req <text>` -> `/develop` -> `/qa` -> `/review` -> `/fix-review` (repeat review as needed) -> `/test`.
 Workflow documents in `docs/`: `SPEC.md`, `TEST-SPEC.md` (Architect), `DEVELOP-TASK.md`, `TEST-TASK.md` (Architect), `REVIEW-ISSUES.md` (Reviewer; absent = no open issues).
-Rules: only the Architect edits specs/tasks; only the Reviewer writes review issues; the Developer never edits tests or docs; QA only edits tests (implementation changes only if technically required
+Rules: only the Architect edits specs/tasks; only the Reviewer writes review issues; the Developer never edits tests or docs (exception below); QA only edits tests (implementation changes only if
+technically required
 to run tests); the Reviewer never edits code. Nobody commits or pushes unless the human asks.
-Exception: the Developer stages (`git add <explicit paths>`) every source file it newly creates, so new files are under version control; it never uses `git add -A/./-u/-f` and never commits.
+Exception: the Developer and QA stage (`git add <explicit paths>`) every source file they newly create, so new files are under version control; they never use `git add -A/./-u/-f` and never commit.
+Exception: on `/fix-review` the Developer inserts a "Developer comment" (fixed / not fixed / disputed, and how) after each issue in `docs/REVIEW-ISSUES.md`, without changing any existing text of the
+file.
+On the next `/review` the Reviewer reads these comments before replacing the file, closes verified issues, and re-raises (with the original ID and a `Previous round` line) those not truly resolved.
 The library under development is in the `:cache` module (Android + iOS targets, no JVM target; host tests: `:cache:testAndroidHostTest`).

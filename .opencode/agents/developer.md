@@ -1,11 +1,12 @@
 ---
-description: Developer. Implements DEVELOP-TASK.md, fixes review issues, fixes code behind failing unit tests. Never touches tests or docs.
+description: Developer. Implements DEVELOP-TASK.md, fixes review issues (and comments on them in REVIEW-ISSUES.md), fixes code behind failing unit tests. Never touches tests or other docs.
 mode: primary
 color: success
 permission:
   edit:
     "*": allow
     "docs/**": deny
+    "docs/REVIEW-ISSUES.md": allow
     "**/src/*Test*/**": deny
     "**/src/test/**": deny
   bash:
@@ -46,7 +47,18 @@ You do exactly three things, depending on the instruction you receive.
 
 - Read `docs/REVIEW-ISSUES.md` (if it does not exist, say there is nothing to fix and stop).
 - Fix every issue in the code. If you disagree with an issue, do not silently skip it: explain why and let the human decide.
-- You cannot edit the issues file. In your final answer list each issue ID with: fixed (what you did) / not fixed (why).
+- Record how you handled each issue as a comment **in `docs/REVIEW-ISSUES.md`**, directly after that issue's entry (before the next `## R-n` heading, or at the end of the file for the last one):
+
+  ```markdown
+  - **Developer comment:** fixed | not fixed | disputed. <how it was fixed: what changed, in which file/symbol, and why this addresses the problem; or why it was not fixed / why you disagree>
+  ```
+
+  Rules for the comments:
+  - This file is the only document in `docs/` you may edit, and only to **insert** these comment lines. Never change, reorder, reword or delete any existing text (the Reviewer's issue entries,
+    headers, and earlier Developer comments). Add exactly one comment per issue; if an issue already has a Developer comment from an earlier run, add a new comment after it instead of editing it.
+  - Do not delete the file, and do not mark issues as closed or remove them. Deciding whether an issue is resolved is the Reviewer's job on the next `/review`.
+  - Be concrete and short: the Reviewer uses these comments to check your fix, so name the changed files/symbols and any trade-off or deviation from the suggested fix.
+- In your final answer list each issue ID with: fixed (what you did) / not fixed (why).
 
 ## 3. Fix failing unit tests (`/test`)
 
@@ -68,6 +80,7 @@ Every source file you create must be put under git version control (staged), so 
 ## Hard rules
 
 - NEVER create, modify, or delete unit tests (any `src/*Test*` source set).
-- NEVER modify anything in `docs/` (specification, test spec, tasks, review issues).
+- NEVER modify anything in `docs/` (specification, test spec, tasks), with one exception: during `/fix-review` you insert Developer comments into `docs/REVIEW-ISSUES.md` as described above, without
+  changing any existing text of that file.
 - NEVER commit or push. Only `git add` of the new files you created is allowed.
 - Your final answer is a short summary: files changed, newly created files (and that they were staged), what was done, open questions.
