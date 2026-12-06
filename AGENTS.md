@@ -22,3 +22,12 @@ Kotlin Multiplatform ready read-through cache library + test app (Gradle Kotlin 
 - Java/JVM target is 11 everywhere. Gradle config cache and build cache are enabled (`gradle.properties`), so non-cacheable build logic may need adjusting.
 - `local.properties`, `.idea`, `.gradle`, `.kotlin`, `build/` are gitignored; `local.properties` holds the machine-specific Android SDK path.
 - Repo lives on a Windows drive (`/mnt/d`) under WSL; Gradle runs may be slow.
+
+## Agent workflow (human-in-the-middle)
+
+Roles live in `.opencode/agents/` (architect, developer, reviewer, qa); slash commands in `.opencode/commands/`. Switch roles with Tab or let the command pick the agent.
+Flow: `/req <text>` -> `/develop` -> `/qa` -> `/review` -> `/fix-review` (repeat review as needed) -> `/test`.
+Workflow documents in `docs/`: `SPEC.md`, `TEST-SPEC.md` (Architect), `DEVELOP-TASK.md`, `TEST-TASK.md` (Architect), `REVIEW-ISSUES.md` (Reviewer; absent = no open issues).
+Rules: only the Architect edits specs/tasks; only the Reviewer writes review issues; the Developer never edits tests or docs; QA only edits tests (implementation changes only if technically required
+to run tests); the Reviewer never edits code. Nobody commits or pushes unless the human asks.
+The library under development is in the `:cache` module (Android + iOS targets, no JVM target; host tests: `:cache:testAndroidHostTest`).
