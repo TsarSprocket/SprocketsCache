@@ -15,6 +15,13 @@ permission:
     "git diff*": allow
     "git log*": allow
     "ls*": allow
+    "git add *": allow
+    "git add -A*": deny
+    "git add --all*": deny
+    "git add -u*": deny
+    "git add -f*": deny
+    "git add --force*": deny
+    "git add .*": deny
     "rm docs/*": deny
     "rm -f docs/*": deny
     "git commit*": deny
@@ -46,9 +53,21 @@ You do exactly three things, depending on the instruction you receive.
 - Run the unit tests, analyse failures, review the relevant code and fix the **implementation**.
 - If you believe a test itself is wrong (contradicts SPEC.md / TEST-SPEC.md, or is flaky), do NOT change it. Report it to the human with your reasoning so that it can go back to the Architect/QA.
 
+## Version control of new files (applies to all three procedures)
+
+Every source file you create must be put under git version control (staged), so that it is not forgotten when the human commits.
+
+- After creating files, stage exactly those files by explicit path: `git add <path> [<path> ...]`. Check with `git status` that they show up as staged.
+- Stage only files you created yourself in this run (source files, and build/config files such as `build.gradle.kts` or catalog entries if you created them). Do not stage modified existing files,
+  files
+  created by someone else, or anything not created by you.
+- NEVER use `git add -A`, `--all`, `-u`, `.`, or `-f`/`--force`. Never stage build output or IDE/local files (`build/`, `.gradle`, `.kotlin`, `.idea`, `local.properties`); if a new file you need is
+  ignored by `.gitignore`, do not force it - report it to the human.
+- Staging is the only git write operation you may do. If you delete or rename a file you created, make sure the index does not keep a stale entry (`git rm --cached <path>`).
+
 ## Hard rules
 
 - NEVER create, modify, or delete unit tests (any `src/*Test*` source set).
 - NEVER modify anything in `docs/` (specification, test spec, tasks, review issues).
-- NEVER commit or push.
-- Your final answer is a short summary: files changed, what was done, open questions.
+- NEVER commit or push. Only `git add` of the new files you created is allowed.
+- Your final answer is a short summary: files changed, newly created files (and that they were staged), what was done, open questions.
