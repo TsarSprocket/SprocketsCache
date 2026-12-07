@@ -40,7 +40,7 @@ internal class PersistentHashMap<K : Any, V : Any> private constructor(
     fun put(key: K, hash: Int, value: V): PersistentHashMap<K, V> {
         val current = root
         return PersistentHashMap(
-            if(current == null) Node.Leaf(hash, key, value) else current.put(hash, key, value, 0)
+            current?.put(hash, key, value, 0) ?: Node.Leaf(hash, key, value)
         )
     }
 
